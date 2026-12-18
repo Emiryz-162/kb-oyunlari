@@ -1,0 +1,247 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Son Yörünge</title><style>*{margin:auto;background:#070819;touch-action:none}canvas{display:block;width:min(100vw,166.666vh);position:fixed;inset:0}</style><canvas id=c width=1500 height=900></canvas><script>
+g=c.getContext('2d')
+g.scale(1.5,1.5)
+M=Math;S=M.sin;C=M.cos;A=M.abs;R=M.random
+W='#fff6e9';D='#090c24';O='#ff9259';G='#51ffe1';L='#afaddb'
+function box(x,y,w,h,k){g.fillStyle=k;g.fillRect(x,y,w,h)}
+function dot(x,y,r,k){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=k;g.fill()}
+function poly(k,...p){g.beginPath();for(i=0;i<p.length;)g.lineTo(p[i++],p[i++]);g.fillStyle=k;g.fill()}
+function txt(s,x,y,n,k=W,a='center'){g.font='bold '+n+'px Arial';g.fillStyle=k;g.textAlign=a;g.fillText(s,x,y)}
+function grad(y,h,...a){let b=g.createLinearGradient(0,y,0,h);a.map((k,i)=>b.addColorStop(i/(a.length-1),k));return b}
+b=document.createElement('canvas');b.width=1500;b.height=900
+q=0;l=1;t=0;P=[];K={};score=0
+best=pause=mute=bonus=0
+try{best=+localStorage.orbit10||0}catch{}
+function init(){
+bonus=notice=0;cells=[]
+x=l%2?190:810;y=123;u=l%2?24:-24;v=a=0;f=100
+m=l==1?756:500+(l%2?1:-1)*(80+R()*300)
+h=380+R()*90;w=M.max(34,78-l*6)
+for(let n=1;n<=3;n++)cells.push([x+(m-x)*n/4,156+R()*74])
+box(0,0,1000,600,grad(0,470,'#090f31','#352565','#a14180','#ff8970','#ffbd72'))
+for(j=0;j<430;j++){
+let X=R()*1000,Y=R()*320
+g.globalAlpha=R()*(1-Y/350)
+dot(X,Y,R()*1.5,W)
+if(j%22==0){box(X-5,Y,10,1,W);box(X,Y-5,1,10,W)}
+}
+g.globalAlpha=1
+for(j=24;j>0;j--)dot(746,228,119+j*6,'#ff803409')
+g.save();dot(746,228,119,'#ff826016');g.clip()
+for(j=0;j<245;j+=10)box(620,109+j,250,10-M.max(0,(j-96)/20),grad(109,340,'#fff4ad','#ffab62','#ff536e'))
+g.restore()
+for(j=0;j<66;j++)box(R()*1000,215+R()*150,R()*210,R()*3,'#ffc19530')
+for(j=0;j<3;j++){
+let Y=340+j*42
+for(let X=0;X<1000;X+=10){
+let z=Y+(360+j*42+S(X/47+j)*39+S(X/21)*14-Y)*.21+R()*23-12
+poly(['#a54c80','#633975','#302758'][j],X,Y,X+10,z,X+10,600,X,600)
+Y=z
+}}
+H=[]
+let Y=375
+for(j=0;j<=1000;j+=5){
+let d=A(j-m)-w,z=d<4?h:M.min(505,M.max(265,Y+R()*29-14+(376+S(j/50+l)*55-Y)*.1))
+if(j){
+poly('#171632',j-5,Y,j,z,j,600,j-5,600)
+poly('#393064',j-5,Y,j,z,j-5,Y+R()*80)
+poly('#ab6db1',j-5,Y,j,z,j,z+2,j-5,Y+3)
+}
+H.push(z);Y=z
+}
+for(j=0;j<470;j++){
+let X=R()*1000,Y=H[M.floor(X/5)]+16+R()*120
+poly('#71639b44',X,Y,X+R()*12,Y-4,X-4,Y+R()*17)
+}
+box(0,315,1000,285,grad(315,550,'#08091b00',D))
+for(j=-1;j<=1;j+=2){
+let X=m+j*w
+box(X-2,h-21,4,30,D);dot(X,h-22,4,G)
+poly(D,X,h,X-j*20,h+42,m,h+14)
+}
+box(m-w,h,w*2,12,D)
+box(m-w,h,w*2,4,G)
+for(j=6;j<w*2-6;j+=10)box(m-w+j,h+6,5,3,'#328483')
+b.getContext('2d').drawImage(c,0,0)
+}
+init()
+function sound(n,d=.1){
+if(!B||mute)return
+let o=B.createOscillator(),r=B.createGain()
+o.frequency.value=n;o.connect(r);r.connect(B.destination);r.gain.value=.06;r.gain.exponentialRampToValueAtTime(.001,B.currentTime+d);o.start();o.stop(B.currentTime+d)}
+B=null
+function start(){
+if(q==1||t<lock)return
+if(!q){x=190;y=123};P=[];if(window.AudioContext)B=B||new AudioContext
+if(q==2){l++;init()}
+if(q==3){l=1;score=0;init()}
+q=1;sound(520)}
+lock=0
+onkeydown=e=>{if(e.repeat)return
+if(e.code=='KeyM'){mute=!mute;return}
+if(e.code=='KeyP'&&q==1){pause=!pause;K={};return}
+if(pause){pause=0;return}
+if(/^(Arrow|Space|Key[WAD])/.test(e.code))start();K[e.code]=1}
+onkeyup=e=>delete K[e.code]
+onblur=()=>{K={};pause=q==1}
+c.onpointerdown=e=>{let r=c.getBoundingClientRect(),X=(e.clientX-r.left)/r.width,Y=(e.clientY-r.top)/r.height
+if(pause){pause=0;return}
+if(Y<.125&&X>.94){mute=!mute;return}
+if(q==1&&Y<.125&&X<.1){pause=1;K={};return}
+start();c.setPointerCapture(e.pointerId);K[e.pointerId]=X}
+c.onpointermove=e=>{
+if(e.pointerId in K){
+let r=c.getBoundingClientRect()
+K[e.pointerId]=M.min(.999,M.max(0,(e.clientX-r.left)/r.width))
+}}
+c.onlostpointercapture=e=>delete K[e.pointerId]
+function frame(T){
+requestAnimationFrame(frame)
+let dt=M.min(.034,T/1000-last);last=T/1000;if(pause){
+box(310,222,380,127,D)
+txt('DURAKLATILDI',500,278,31,G)
+txt('Devam etmek için dokun veya P’ye bas',500,316,17)
+return}
+t+=dt
+g.drawImage(b,0,0,1000,600)
+for(let n=0;n<30;n++){
+let X=n*137%1000,Y=85+n*71%175
+g.globalAlpha=.5+.5*S(t*3+n)
+dot(X,Y,1.2,W)
+}
+g.globalAlpha=1
+let k=Object.values(K),left=K.ArrowLeft||K.KeyA||k.some(n=>n>=0&&n<.33),right=K.ArrowRight||K.KeyD||k.some(n=>n>.67&&n<1),fire=K.Space||K.ArrowUp||K.KeyW||k.some(n=>n>=.33&&n<=.67)
+if(!q){x=203;y=260+S(t*2)*7;fire=1}
+if(q==1){
+a+=((right-left)*.81-a)*dt*4
+let F=fire&&f>0?128:0
+f=M.max(0,f-F*dt*.061)
+u+=(S(a)*F-u*.21)*dt
+v+=(M.min(71,42+l*3)-C(a)*F)*dt
+x+=u*dt;y+=v*dt
+if(y<99){y=99;v=M.max(0,v)}
+if(x<17||x>983){x=M.max(17,M.min(x,983));u*=-.4}
+}
+if(q==1){
+if(t<notice){
+let X=M.min(912,M.max(88,x))
+txt('+50   ◆   +8 yakıt',X,y+78,17,'#ffe580')
+}
+cells=cells.filter(([X,Y])=>{
+Y+=S(t*3+X)*7
+if(M.hypot(x-X,y-Y)<32){
+notice=t+.8;bonus+=50;f=M.min(100,f+8);sound(820+bonus*2,.24)
+for(let i=0;i<22;i++)P.push([X,Y,120*S(i),120*C(i),.45,'#ffe580'])
+return false}
+g.save();g.translate(X,Y);g.rotate(t)
+dot(0,0,24,'#ffb53922')
+poly('#ffe580',0,-16,12,0,0,16,-12,0)
+poly(D,0,-12,9,0,0,12,-9,0)
+dot(0,0,5,'#ffe580');g.restore()
+return true})
+for(let n=1;n<12;n++){
+let d=n*.09,X=x+u*d,Y=y+v*d+(M.min(71,42+l*3)*d*d/2)
+if(X<0||X>1000||Y>H[M.floor(X/5)]||Y<90)break
+if(n>2)dot(X,Y,2,'#ffffff88')
+}
+}
+let ok=A(u)<=32&&A(v)<=40&&A(a)*57<=15,land=A(x-m)<=w-15
+if(q==1&&y+20>=(land?h:M.min(...H.slice(M.floor(x/5)-3,M.floor(x/5)+4)))){
+q=land&&ok?2:3;lock=t+.55
+if(q==2){perfect=A(u)<10&&v<18&&A(x-m)<18
+score+=100+M.round(f)+bonus+100*perfect
+best=M.max(best,score)
+try{localStorage.orbit10=best}catch{}
+y=h-20;a=0;sound(660);setTimeout(()=>sound(990,.4),120)}
+else{sound(65,.6);for(j=0;j<130;j++)P.push([x,y,R()*330-165,-R()*240,R(),O])}}
+if(q==1){
+let altitude=M.max(0,H[M.round(x/5)]-y-20)
+if(altitude<160){
+let color=land&&ok?G:O
+box(x-1,y+23,2,M.max(0,altitude-4),color+'70')
+box(x-11,y+18+altitude,22,2,color)
+let X=x+(x>890?-65:65)
+box(X-38,y-12,76,24,D)
+txt(M.ceil(altitude)+' m',X,y+5,16,color)
+if(fire&&f&&altitude<65)for(let n of [-1,1])P.push([x,y+altitude+17,n*(40+R()*120),-R()*50,.33,'#e9987666'])
+}
+if(f<20&&S(9*t)>0)txt(f?'YAKIT AZ':'YAKIT BİTTİ',500,505,18,O)
+}
+if(q==2&&t<lock+.4){
+for(let n of [-1,1])P.push([m+n*w,h-24,n*R()*140-30*n,-R()*165,.65,R()<.5?G:W])
+}
+if(q<2){
+for(let side of [-1,1]){
+let X=m+side*w
+dot(X,h-22,7+S(t*5)*2,'#51ffe14a')
+for(let n=0;n<3;n++){
+let Y=h-29-(t*26+n*16)%48
+box(X-1,Y,2,8,'#51ffe192')
+}}
+}
+g.shadowColor=G;g.shadowBlur=14
+if(q<2&&(!land||y<h-95))txt('⌄',m,h-36+S(5*t)*5,32,G)
+g.shadowBlur=0
+if(q==1&&y>132){
+let X=M.min(927,M.max(73,x))
+box(X-54,y-52,108,22,D)
+txt((land?'✓ ':x<m?'▶ ':'◀ ')+M.round(A(m-x))+' m',X,y-36,15,land?G:W)
+}
+if(q!=3){
+g.save();g.translate(x,y);g.rotate(a)
+if(q==1&&A(a)>.12){
+let s=a>0?-1:1
+poly(G,s*8,-9,s*(17+R()*8),-6,s*8,-4)
+}
+if(q<2&&fire&&f){
+poly(O,-7,14,0,40+R()*24,7,14);poly(W,-5,14,0,32+R()*9,5,14)
+for(j=0;j<3;j++)P.push([x-S(a)*19,y+C(a)*19,-S(a)*130+R()*40-20,115+R()*70,R()*.39,O])
+if(q&&R()<.4)sound(85+R()*30)}
+for(j of [-1,1]){
+poly(O,j*7,0,j*15,8,j*16,19,j*7,12)
+box(j*15-4,17,8,3,W)}
+box(-8,10,16,6,D)
+poly(W,-10,12,-10,-6,-5,-17,0,-23,5,-17,10,-6,10,12)
+poly(O,-6,-15,0,-23,6,-15)
+dot(0,-3,7,D);dot(0,-3,4,G);box(-10,7,20,3,O)
+g.restore()}
+P=P.filter(p=>{p[0]+=p[2]*dt;p[1]+=p[3]*dt;p[3]+=160*dt;dot(p[0],p[1],p[4]*5,p[5]);return (p[4]-=dt)>0})
+if(!q){
+txt('REKOR  '+best,127,62,18,G)
+txt('P   Duraklat     M   Ses '+(mute?'kapalı':'açık'),835,62,17,L)
+let X=40+(t*95)%440
+poly('#fff6e966',X,94,X-74,79,X-3,96)
+dot(X,94,2,W)
+txt('SON YÖRÜNGE',300,162,65)
+txt('Ay modülünü yeşil piste yumuşakça indir.',293,204,21)
+box(0,440,1000,160,grad(440,500,'#090c2400',D));txt('◆  Kristal +50 puan ve +8 yakıt     •     İnişte göstergeleri beyazda tut',500,479,18);txt('←  →   Eğim      ↑  /  BOŞLUK   Motor',500,516,21,L)
+box(371,533,258,48,G);txt('BOŞLUK  /  DOKUN',500,564,20,D)
+}else{
+box(0,0,1000,75,D)
+txt('Ⅱ',23,45,25,L)
+txt('ETAP  '+l,90,37,20,G)
+txt(mute?'×':'♪',968,46,26,mute?O:G)
+txt('YAKIT   '+M.ceil(f),225,32,16)
+box(164,44,122,7,'#393356');box(164,44,f*1.22,7,f<25?O:G)
+;[['YATAY',u,32],['DİKEY',v,40],['EĞİM',a*57,15],['PUAN',score,0]].map(([s,n,r],i)=>{
+let X=400+i*162
+if(r){
+box(X-59,63,118,3,'#333354')
+let ratio=M.max(-1,M.min(1,n/r))
+box(X,63,ratio*59,3,A(n)>r?O:G)
+box(X-1,61,2,7,W)
+}
+txt(s,X,25,14,L);txt(M.round(n)+(r?' / '+r:''),X,55,23,r&&A(n)>r?O:W)})
+if(q==1){
+txt('◆ '+bonus/50+'/3',90,60,14,'#ffe580')
+for(j=0;j<3;j++){let X=166+j*333;box(X-125,528,250,53,[left,fire,right][j]?'#277472':'#ffffff12');txt(['◀   SOL','▲   MOTOR','SAĞ   ▶'][j],X,562,20)}
+}else{
+box(230,114,540,190,D)
+box(230,114,540,4,q==2?G:O)
+txt('REKOR  '+best,500,145,16,L)
+txt(q==2?'İniş +100     Kristal +'+bonus+'     Yakıt +'+M.round(f)+(perfect?'     Hassas iniş +100':''):!land?'Aracı pistin ortasına hizala':A(u)>32?'Ters yöne itki vererek yavaşla':A(v)>40?'Motorla düşüşü yavaşlat':'İnişten önce aracı düzelt',500,230,18,W)
+txt(q==2?'İNİŞ BAŞARILI':land?'SERT İNİŞ':'PİST DIŞI',500,194,42,q==2?G:O)
+txt(q==2?'Devam et   •   BOŞLUK / Dokun':'Tekrar dene   •   '+score+' puan',500,275,21,G)
+}}}
+last=0;requestAnimationFrame(frame)
+</script>

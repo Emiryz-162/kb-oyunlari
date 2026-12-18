@@ -1,0 +1,34 @@
+<title>RIFT</title><body style="margin:0;height:100%;background:#07091a;display:grid;place-items:center;touch-action:none"><canvas id=c width=600 height=600 style=width:100vmin onpointermove="a=Math.atan2(event.clientY-innerHeight/2,event.clientX-innerWidth/2)" onpointerdown="if(d)Z()"><script>
+a=0
+Z=()=>{s=d=0;R=[320,510,700].map(r=>[r,Math.random()*6.3])}
+Z()
+with(c.getContext('2d'))setInterval(()=>{
+if(d)return
+fillStyle='#07091a55'
+fillRect(0,0,600,600)
+lineCap='round'
+F=(r,b,e,w,h)=>{
+beginPath()
+arc(300,300,r,b,e)
+lineWidth=w
+strokeStyle=shadowColor=h
+shadowBlur=14
+stroke()}
+F(120,0,7,2,'#246')
+v=2+4*s/(s+30)
+for(i of R){
+r=i[0]-=v
+if(r<10){i[0]+=570;i[1]=Math.random()*6.3;continue}
+F(r,i[1],i[1]+5,16,`hsl(${330+i[1]*9},99%,62%)`)
+lineWidth=28
+if(isPointInStroke(300+120*Math.cos(a),300+120*Math.sin(a)))d=1
+if(r<106&&r+v>=106)s++}
+F(120,a,a+.001,16,'cyan')
+save()
+scale(5,5)
+textAlign='center'
+fillStyle='white'
+fillText(s,60,64)
+if(d){scale(.5,.5);fillText('RETRY',120,145)}
+restore()
+},16)</script>
